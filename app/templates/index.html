@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Price Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-section h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #34495e;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .checkbox-item:hover {
+            border-color: #3498db;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #3498db;
+        }
+
+        .predict-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .predict-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .predict-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .result-card {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .price-badge {
+            font-size: 2rem;
+            font-weight: bold;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .price-low {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+
+        .price-medium {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+
+        .price-high {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .price-very-high {
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+        }
+
+        .error-message {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                margin: 10px;
+            }
+        }
+
+        .feature-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7f8c8d;
+        }
+
+        .input-group .form-control {
+            padding-left: 45px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Mobile Price Predictor</h1>
+            <p>Predict mobile phone pricing using advanced machine learning</p>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section">
+                <h2>📊 Device Specifications</h2>
+                <form id="predictionForm">
+                    <div class="form-group">
+                        <label for="battery_power">Battery Power (mAh)</label>
+                        <div class="input-group">
+                            <input type="number" id="battery_power" name="battery_power" class="form-control" 
+                                   min="500" max="10000" value="2000" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clock_speed">Clock Speed (GHz)</label>
+                        <div class="input-group">
+                            <input type="number" id="clock_speed" name="clock_speed" class="form-control" 
+                                   min="0.1" max="4.0" step="0.1" value="2.5" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fc">Front Camera (MP)</label>
+                        <div class="input-group">
+                            <input type="number" id="fc" name="fc" class="form-control" 
+                                   min="0" max="50" value="8" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="int_memory">Internal Memory (GB)</label>
+                        <div class="input-group">
+                            <input type="number" id="int_memory" name="int_memory" class="form-control" 
+                                   min="1" max="1024" value="64" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="m_dep">Mobile Depth (cm)</label>
+                        <div class="input-group">
+                            <input type="number" id="m_dep" name="m_dep" class="form-control" 
+                                   min="0.1" max="2.0" step="0.1" value="0.8" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mobile_wt">Mobile Weight (gm)</label>
+                        <div class="input-group">
+                            <input type="number" id="mobile_wt" name="mobile_wt" class="form-control" 
+                                   min="50" max="300" value="150" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="n_cores">Number of Cores</label>
+                        <div class="input-group">
+                            <select id="n_cores" name="n_cores" class="form-control" required>
+                                <option value="1">Single Core</option>
+                                <option value="2">Dual Core</option>
+                                <option value="4" selected>Quad Core</option>
+                                <option value="6">Hexa Core</option>
+                                <option value="8">Octa Core</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pc">Primary Camera (MP)</label>
+                        <div class="input-group">
+                            <input type="number" id="pc" name="pc" class="form-control" 
+                                   min="0" max="200" value="12" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="px_height">Pixel Height</label>
+                        <div class="input-group">
+                            <input type="number" id="px_height" name="px_height" class="form-control" 
+                                   min="500" max="3000" value="1920" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="px_width">Pixel Width</label>
+                        <div class="input-group">
+                            <input type="number" id="px_width" name="px_width" class="form-control" 
+                                   min="500" max="3000" value="1080" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ram">RAM (MB)</label>
+                        <div class="input-group">
+                            <input type="number" id="ram" name="ram" class="form-control" 
+                                   min="256" max="16384" value="4096" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sc_h">Screen Height (cm)</label>
+                        <div class="input-group">
+                            <input type="number" id="sc_h" name="sc_h" class="form-control" 
+                                   min="5" max="20" step="0.1" value="13.5" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sc_w">Screen Width (cm)</label>
+                        <div class="input-group">
+                            <input type="number" id="sc_w" name="sc_w" class="form-control" 
+                                   min="3" max="12" step="0.1" value="6.8" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="talk_time">Talk Time (hours)</label>
+                        <div class="input-group">
+                            <input type="number" id="talk_time" name="talk_time" class="form-control" 
+                                   min="1" max="25" value="12" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Features</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="blue" name="blue" value="1">
+                                <label for="blue">📶 Bluetooth</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="dual_sim" name="dual_sim" value="1">
+                                <label for="dual_sim">📱 Dual SIM</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="four_g" name="four_g" value="1" checked>
+                                <label for="four_g">📡 4G</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="three_g" name="three_g" value="1" checked>
+                                <label for="three_g">📶 3G</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="touch_screen" name="touch_screen" value="1" checked>
+                                <label for="touch_screen">👆 Touch Screen</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="wifi" name="wifi" value="1" checked>
+                                <label for="wifi">📶 WiFi</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="predict-btn" id="predictBtn">
+                        🔮 Predict Price Range
+                    </button>
+                </form>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <span>Analyzing device specifications...</span>
+                </div>
+
+                <div class="error-message" id="errorMessage"></div>
+            </div>
+
+            <div class="result-section">
+                <h2>🎯 Prediction Result</h2>
+                <p>Submit the form to get your mobile price prediction</p>
+                
+                <div class="result-card" id="resultCard">
+                    <h3>Predicted Price Range</h3>
+                    <div class="price-badge" id="priceBadge"></div>
+                    <p id="priceDescription"></p>
+                    
+                    <div style="margin-top: 20px; text-align: left;">
+                        <h4>📋 Summary</h4>
+                        <div id="deviceSummary"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            const formData = new FormData(form);
+            const loading = document.getElementById('loading');
+            const predictBtn = document.getElementById('predictBtn');
+            const errorMessage = document.getElementById('errorMessage');
+            const resultCard = document.getElementById('resultCard');
+            
+            // Show loading state
+            loading.style.display = 'flex';
+            predictBtn.disabled = true;
+            errorMessage.style.display = 'none';
+            resultCard.style.display = 'none';
+            
+            try {
+                // Prepare data
+                const data = {};
+                for (let [key, value] of formData.entries()) {
+                    data[key] = parseFloat(value) || 0;
+                }
+                
+                // Set unchecked checkboxes to 0
+                const checkboxes = ['blue', 'dual_sim', 'four_g', 'three_g', 'touch_screen', 'wifi'];
+                checkboxes.forEach(checkbox => {
+                    if (!data[checkbox]) {
+                        data[checkbox] = 0;
+                    }
+                });
+                
+                console.log('Sending data:', data);
+                
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                console.log('Received result:', result);
+                
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+                
+                displayResult(result, data);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                errorMessage.textContent = 'Error: ' + error.message;
+                errorMessage.style.display = 'block';
+            } finally {
+                loading.style.display = 'none';
+                predictBtn.disabled = false;
+            }
+        });
+        
+        function displayResult(result, data) {
+            const resultCard = document.getElementById('resultCard');
+            const priceBadge = document.getElementById('priceBadge');
+            const priceDescription = document.getElementById('priceDescription');
+            const deviceSummary = document.getElementById('deviceSummary');
+            
+            const priceRanges = {
+                0: { 
+                    text: 'Low Cost', 
+                    class: 'price-low',
+                    description: 'Budget-friendly device perfect for basic smartphone needs.'
+                },
+                1: { 
+                    text: 'Medium Cost', 
+                    class: 'price-medium',
+                    description: 'Mid-range device offering good balance of features and price.'
+                },
+                2: { 
+                    text: 'High Cost', 
+                    class: 'price-high',
+                    description: 'Premium device with advanced features and excellent performance.'
+                },
+                3: { 
+                    text: 'Very High Cost', 
+                    class: 'price-very-high',
+                    description: 'Flagship device with cutting-edge technology and premium materials.'
+                }
+            };
+            
+            const prediction = result.prediction;
+            const range = priceRanges[prediction];
+            
+            priceBadge.textContent = range.text;
+            priceBadge.className = 'price-badge ' + range.class;
+            priceDescription.textContent = range.description;
+            
+            // Create device summary
+            const features = [];
+            if (data.blue) features.push('Bluetooth');
+            if (data.dual_sim) features.push('Dual SIM');
+            if (data.four_g) features.push('4G');
+            if (data.three_g) features.push('3G');
+            if (data.touch_screen) features.push('Touch Screen');
+            if (data.wifi) features.push('WiFi');
+            
+            deviceSummary.innerHTML = `
+                <p><strong>Battery:</strong> ${data.battery_power} mAh</p>
+                <p><strong>RAM:</strong> ${data.ram} MB</p>
+                <p><strong>Storage:</strong> ${data.int_memory} GB</p>
+                <p><strong>Camera:</strong> ${data.pc}MP primary, ${data.fc}MP front</p>
+                <p><strong>Display:</strong> ${data.px_width} × ${data.px_height} pixels</p>
+                <p><strong>Processor:</strong> ${data.n_cores} cores @ ${data.clock_speed} GHz</p>
+                <p><strong>Features:</strong> ${features.join(', ') || 'None'}</p>
+            `;
+            
+            resultCard.style.display = 'block';
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
