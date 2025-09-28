@@ -244,7 +244,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 **Your Name**
 - GitHub: [@tanmmayyy](https://github.com/tanmmayyy)
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/yourprofile)
+- LinkedIn: [Tanmay Jain]([https://linkedin.com/in/yourprofile](https://www.linkedin.com/authwall?trk=gf&trkInfo=AQGpjj8FJ7MKxAAAAZmPTRKoaz_TznK9mpfFMU8X8kw5vwvutvHQQ6pcx-RJlSVCtHKWP1P8aCbs0PvDRpiQHTjpP6rkrsspx6mGYq9MPjpyye9DPjaTVkFUOJ1YJlDCOJ02JbQ=&original_referer=&sessionRedirect=https%3A%2F%2Fwww.linkedin.com%2Fin%2Ftanmay-jain-a706a428a%2F))
 
 ## 🙏 Acknowledgments
 
@@ -256,3 +256,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 
 ⭐ **If you found this project helpful, please give it a star!** ⭐
+
